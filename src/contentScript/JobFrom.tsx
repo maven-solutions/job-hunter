@@ -16,6 +16,7 @@ import { getJobsFromDice } from "../jobExtractor/dice";
 import { getJobsFromIndeed } from "../jobExtractor/indeed";
 import { getJobFromZipRecruiter } from "../jobExtractor/ziprecuriter";
 import { getJobFromSimplyhired } from "../jobExtractor/simplyhired";
+import { defaultCountry } from "../constants/countryOptions";
 
 const JobFrom = (props: any) => {
   const { setShowForm } = props;
@@ -44,6 +45,7 @@ const JobFrom = (props: any) => {
       ? JSON.parse(localStorage.getItem("categoryOption"))
       : null,
   );
+  const [country, setCountry] = useState<any>(defaultCountry);
   const [state, setState] = useState<any>(null);
   const [city, setCity] = useState<any>(null);
   const [source, setSource] = useState<any>("");
@@ -371,6 +373,7 @@ const JobFrom = (props: any) => {
       category: category?.value,
       employment: employment?.value,
       jobBoard: source,
+      country: country?.label ?? defaultCountry.label,
       state: state?.value ?? "USA",
       city: city?.value,
       easyApply: easyApply?.value,
@@ -446,6 +449,8 @@ const JobFrom = (props: any) => {
             setLocked={setLocked}
             employment={employment}
             setEmployment={setEmployment}
+            country={country}
+            setCountry={setCountry}
             state={state}
             setState={setState}
             city={city}

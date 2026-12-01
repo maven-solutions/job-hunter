@@ -10,6 +10,8 @@ import {
 import Select from "react-select";
 
 import InputBox from "../component/InputBox";
+import { countryOptions } from "../constants/countryOptions";
+import { getUkCityList, getUkStateList } from "../constants/ukCountryData";
 import { getUsaCityList, getUsaStateList } from "../constants/usaCountryData";
 import LockedIcon from "../component/LockedIcon";
 import UnLockedIcon from "../component/UnLockedIcon";
@@ -38,6 +40,8 @@ const AllInputField = (props: any) => {
     setLocked,
     employment,
     setEmployment,
+    country,
+    setCountry,
     state,
     setState,
     city,
@@ -72,6 +76,12 @@ const AllInputField = (props: any) => {
     { value: 1, label: "Easy Apply" },
     { value: 0, label: "Company" },
   ];
+
+  const isUnitedKingdom = country?.value === "GB";
+  const stateOptions = isUnitedKingdom ? getUkStateList() : getUsaStateList();
+  const cityOptions = isUnitedKingdom
+    ? getUkCityList(state?.value)
+    : getUsaCityList(state?.value);
 
   return (
     <>
@@ -178,10 +188,41 @@ const AllInputField = (props: any) => {
               ""
             )}
           </label>
+          <label htmlFor="country">
+            <div className="label-top">Country</div>
+            <Select
+              options={countryOptions}
+              isSearchable={true}
+              className="react-select-container"
+              classNamePrefix="react-select"
+              styles={{
+                control: (baseStyles, state) => ({
+                  ...baseStyles,
+                  fontSize: 14,
+                  padding: "-2px 10px",
+                  borderRadius: "5px",
+                  width: "100%",
+                }),
+                option: (provided, state) => ({
+                  ...provided,
+                  fontSize: 14,
+                  background: state.isSelected ? "#4339f2" : "#white",
+                  border: state.isFocused ? "1px solid #4339f2" : "none",
+                }),
+              }}
+              value={country}
+              placeholder="Select a country"
+              onChange={(option) => {
+                setCountry(option);
+                setState(null);
+                setCity(null);
+              }}
+            />
+          </label>
           <label htmlFor="category">
             <div className="label-top">State</div>
             <Select
-              options={getUsaStateList()}
+              options={stateOptions}
               isSearchable={true}
               className="react-select-container"
               classNamePrefix="react-select"
@@ -205,6 +246,7 @@ const AllInputField = (props: any) => {
               placeholder="Select a state"
               onChange={(option) => {
                 setState(option);
+                setCity(null);
                 // localStorage.setItem("stateOption", JSON.stringify(option));
               }}
             />
@@ -218,7 +260,7 @@ const AllInputField = (props: any) => {
               filterOption={(option, inputValue) =>
                 option.label.toLowerCase().includes(inputValue.toLowerCase())
               }
-              options={getUsaCityList(state?.value)}
+              options={cityOptions}
               styles={{
                 control: (baseStyles, state) => ({
                   ...baseStyles,
